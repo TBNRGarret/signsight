@@ -266,7 +266,7 @@ void main() {
     },
   );
   testWidgets(
-    'applying search radius/corridor preserves the displayed selected route',
+    'active route offers only its corridor and applying it preserves the route',
     (tester) async {
       final h = RouteHarness();
       await h.c.routeTo(destination);
@@ -289,11 +289,8 @@ void main() {
       await tester.pumpAndSettle();
       await tester.tap(find.byTooltip('Phạm vi tìm biển'));
       await tester.pumpAndSettle();
-      await tester.tap(find.byType(DropdownButtonFormField<int>).first);
-      await tester.pumpAndSettle();
-      await tester.tap(find.text('1000 m').last);
-      await tester.pumpAndSettle();
-      await tester.tap(find.byType(DropdownButtonFormField<int>).last);
+      expect(find.text('Bán kính quanh điểm chọn'), findsNothing);
+      await tester.tap(find.byType(DropdownButtonFormField<int>));
       await tester.pumpAndSettle();
       await tester.tap(find.text('100 m').last);
       await tester.pumpAndSettle();

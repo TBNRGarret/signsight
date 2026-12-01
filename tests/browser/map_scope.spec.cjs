@@ -1,7 +1,7 @@
 const {test,expect}=require('@playwright/test');
 const {stubMaps}=require('./map_fixture.cjs');
 
-test('user markers stay nearby or on route and changing radius preserves the route',async({page},testInfo)=>{
+test('active route shows corridor markers only and clearing restores nearby markers',async({page},testInfo)=>{
  await stubMaps(page);
  const errors=[];page.on('pageerror',e=>errors.push(e.message));
  const sign=(id,latitude,longitude)=>({id,predicted_class:0,qcvn_code:'P.127 (50)',name_vi:id,
@@ -15,10 +15,11 @@ test('user markers stay nearby or on route and changing radius preserves the rou
   expect(query.get('latitude')).toBeTruthy();
   return route.fulfill({json:{items:[near,shared,far],total:3}});
  });
+ let hasRouteSigns=true;
  await page.route('**/api/v1/navigation/route',route=>route.fulfill({json:{
   geometry:[{latitude:10.7769,longitude:106.701},{latitude:10.79,longitude:106.701}],
   distance_meters:1500,duration_seconds:180,buffer_meters:50,
-  signs:[shared,along].map((s,i)=>({sign:s,distance_to_route_meters:0,distance_along_route_meters:i*1500}))
+  signs:hasRouteSigns?[shared,along].map((s,i)=>({sign:s,distance_to_route_meters:0,distance_along_route_meters:i*1500})):[]
  }}));
  await page.goto('/web/index.html');
  await page.getByLabel('Tên đăng nhập',{exact:true}).fill('browser_marker');
@@ -26,14 +27,20 @@ test('user markers stay nearby or on route and changing radius preserves the rou
  await page.locator('#login-form').getByRole('button',{name:'Đăng nhập',exact:true}).click();
  await expect(page.locator('.sign-map-icon-marker')).toHaveCount(2);
  await page.evaluate(()=>navigationController.route({latitude:10.7769,longitude:106.701},{latitude:10.79,longitude:106.701},50));
- await expect(page.locator('.sign-map-icon-marker')).toHaveCount(3);
+ await expect(page.locator('.sign-map-icon-marker')).toHaveCount(2);
+ await expect(page.locator('.sign-map-icon-marker[aria-label$="· near"]')).toHaveCount(0);
  await expect(page.locator('.sign-map-icon-marker[aria-label*="far-off-route"]')).toHaveCount(0);
- await expect(page.locator('#stat-total')).toHaveText('3');
- await page.screenshot({path:testInfo.outputPath('nearby-and-route.png')});
- await page.locator('#nearby-radius').selectOption('100');
- await expect(page.locator('.sign-map-icon-marker')).toHaveCount(3);
+ await expect(page.locator('#stat-total')).toHaveText('2');
+ await expect(page.locator('#nearby-radius')).toBeHidden();
+ await page.screenshot({path:testInfo.outputPath('route-corridor.png')});
  await expect(page.locator('#nav-summary')).toContainText('1.5 km');
- await page.evaluate(()=>navigationController.reset());
+ hasRouteSigns=false;
+ await page.evaluate(()=>navigationController.route({latitude:10.7769,longitude:106.701},{latitude:10.79,longitude:106.701},50));
+ await expect(page.locator('.sign-map-icon-marker')).toHaveCount(0);
+ await expect(page.locator('#nav-summary')).toContainText('0 biển gần tuyến');
+ await page.getByRole('button',{name:'Xóa tuyến',exact:true}).click();
+ await expect(page.locator('#nearby-radius')).toBeVisible();
+ await page.locator('#nearby-radius').selectOption('100');
  await expect(page.locator('.sign-map-icon-marker')).toHaveCount(1);
  await expect(page.locator('.sign-map-icon-marker[aria-label*="near"]')).toHaveCount(1);
  expect(errors).toEqual([]);

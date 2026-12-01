@@ -18,7 +18,7 @@ Một thanh tìm kiếm và một bảng tóm tắt trên bản đồ; không đ
 
 Tuyến bắt đầu từ **điểm đang xem trên bản đồ**. Dùng nút GPS trước khi tìm tuyến nếu muốn xuất phát từ vị trí hiện tại. Tuyến có viền tương phản, mốc **A** xuất phát / **B** điểm đến, tên điểm đến, quãng đường/thời gian và nút **Xem toàn tuyến**. Map tự đưa toàn tuyến vào khung khi chọn điểm đến; nút xem toàn tuyến giúp quay lại sau khi kéo/zoom.
 
-Nút **Phạm vi tìm biển** chọn bán kính gần điểm 100–1.000 m và hành lang tuyến 20/50/100 m. Đổi bán kính chỉ tải lại biển quanh điểm xem; đổi hành lang truy vấn lại biển trên đúng geometry đang có. Tuyến, điểm xuất phát/đến và quãng đường/thời gian được giữ nguyên, kể cả sau khi kéo map. Lỗi tải biển hiển thị nút thử lại cùng hành lang thực sự đã tải; phản hồi cũ không ghi đè phạm vi mới. Chỉ **Xóa tuyến** mới bỏ lựa chọn trong luồng này. App chưa có dẫn đường từng chặng, theo dõi nền hay cảnh báo giọng nói.
+Khi đã chọn tuyến, bản đồ và danh sách chỉ hiện biển trong hành lang 20, 50 hoặc 100 m mỗi bên tuyến. Chọn độ rộng tại **Phạm vi tìm biển**. App cập nhật biển trên tuyến đang chọn và giữ điểm đầu, điểm đến cùng thông tin quãng đường. Nếu cập nhật lỗi, app báo độ rộng đã tải gần nhất và cho thử lại. Bấm **Xóa tuyến** để quay về chế độ bán kính 100–1.000 m quanh điểm đang xem. Biển trong hành lang có thể thuộc đường song song hoặc chiều ngược lại.
 
 User phải xác nhận nhãn và vị trí; tọa độ GPS/EXIF chỉ gợi ý. Ảnh thiếu GPS vẫn đặt ghim được. Khi detect lỗi, thử lại dùng ảnh đã lưu, không upload trùng. Sau khi gửi thành công, user xem trạng thái trong **Của tôi**; bản đồ chỉ hiện biển sau khi staff duyệt.
 

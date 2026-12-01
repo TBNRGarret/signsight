@@ -68,8 +68,7 @@ test('changing sign scope keeps the selected route and endpoints',async({page},t
  await expect(page.getByText('Đến Bến Bạch Đằng',{exact:true})).toBeVisible();
  await expect(page.getByText('1.2 km · 3 phút',{exact:true})).toBeVisible();
  await page.getByRole('button',{name:'Phạm vi tìm biển',exact:true}).click();
- await page.getByRole('button',{name:/500 m/}).click();
- await page.getByRole('menuitem',{name:'1000 m',exact:true}).click();
+ await expect(page.getByText('Bán kính quanh điểm chọn',{exact:true})).toHaveCount(0);
  await page.getByRole('button',{name:/50 m/}).click();
  await page.getByRole('menuitem',{name:'100 m',exact:true}).click();
  const refreshed=page.waitForResponse(r=>r.request().method()==='POST'&&r.url().endsWith('/navigation/route-signs'));

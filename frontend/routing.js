@@ -1,10 +1,11 @@
 /* Shared route orchestration: stale responses cannot restore a cleared route. */
 (function(root){
   'use strict';
-  function visibleSigns({nearby=[],route=[],center,radius}){
-    const selected=new Map(route.map(sign=>[sign.id,sign]));
+  function visibleSigns({nearby=[],route=null,center,radius}){
+    if(route!==null)return [...new Map(route.map(sign=>[sign.id,sign])).values()];
+    const selected=new Map();
     const valid=p=>Array.isArray(p)&&p.length===2&&p.every(Number.isFinite)&&Math.abs(p[0])<=90&&Math.abs(p[1])<=180;
-    if(!valid(center)||!Number.isFinite(radius)||radius<0)return [...selected.values()];
+    if(!valid(center)||!Number.isFinite(radius)||radius<0)return [];
     const rad=value=>value*Math.PI/180;
     for(const sign of nearby){
       const point=[sign.latitude,sign.longitude];if(!valid(point))continue;
@@ -14,9 +15,9 @@
     }
     return [...selected.values()];
   }
-  function markersInView({viewport=[],route=[],classId='',status=''}){
+  function markersInView({viewport=[],classId='',status=''}){
     const selected=new Map();
-    for(const sign of [...viewport,...route]){
+    for(const sign of viewport){
       if(!sign||sign.id==null)continue;
       if(classId!==''&&classId!=null&&Number(sign.predicted_class)!==Number(classId))continue;
       if(status&&sign.status!==status)continue;
@@ -45,8 +46,9 @@
     const $=id=>document.getElementById(id);
     let destination=null,line=null,searchGeneration=0;
     const controller=new RouteController(api,{
-      clear(){if(line){map.removeLayer(line);line=null;}$('nav-summary').textContent='';$('route-signs').replaceChildren();onRouteChange(null);},
+      clear(){if(line){map.removeLayer(line);line=null;}$('nav-summary').textContent='';$('route-signs').replaceChildren();$('route-clear').hidden=true;onRouteChange(null);},
       draw(data){line=map.addRoute(data.geometry);
+        $('route-clear').hidden=false;
         onRouteChange(data);
         map.fitBounds(line.getBounds(),{padding:[40,40]});
         $('nav-summary').textContent=`${(data.distance_meters/1000).toFixed(1)} km · ${Math.ceil(data.duration_seconds/60)} phút · ${data.signs.length} biển gần tuyến`;
@@ -55,6 +57,7 @@
           item.onclick=()=>map.flyTo([row.sign.latitude,row.sign.longitude],18);$('route-signs').append(item);}
       }
     });
+    $('route-clear').onclick=()=>controller.reset();
     const update=()=>{
       $('route-search-button').disabled=!api.user;$('route-go').disabled=!api.user||!destination;
       $('route-auth-status').textContent=api.user?'':'Đăng nhập để tìm điểm đến và tuyến đường. Không cần upload ảnh để tìm địa điểm.';

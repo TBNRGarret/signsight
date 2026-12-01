@@ -400,6 +400,7 @@ class _UserShellState extends State<UserShell> with WidgetsBindingObserver {
 
   Future<void> _mapOptions() async {
     var radius = c.radius, corridor = c.corridor;
+    final hasRoute = c.route != null;
     await showModalBottomSheet<void>(
       context: context,
       useSafeArea: true,
@@ -414,16 +415,19 @@ class _UserShellState extends State<UserShell> with WidgetsBindingObserver {
                 'Phạm vi tìm biển',
                 style: Theme.of(context).textTheme.titleLarge,
               ),
-              DropdownButtonFormField<int>(
-                initialValue: radius,
-                decoration: const InputDecoration(
-                  labelText: 'Bán kính quanh điểm chọn',
+              if (!hasRoute)
+                DropdownButtonFormField<int>(
+                  initialValue: radius,
+                  decoration: const InputDecoration(
+                    labelText: 'Bán kính quanh điểm chọn',
+                  ),
+                  items: [100, 300, 500, 1000]
+                      .map(
+                        (v) => DropdownMenuItem(value: v, child: Text('$v m')),
+                      )
+                      .toList(),
+                  onChanged: (v) => update(() => radius = v!),
                 ),
-                items: [100, 300, 500, 1000]
-                    .map((v) => DropdownMenuItem(value: v, child: Text('$v m')))
-                    .toList(),
-                onChanged: (v) => update(() => radius = v!),
-              ),
               DropdownButtonFormField<int>(
                 initialValue: corridor,
                 decoration: const InputDecoration(
@@ -435,8 +439,10 @@ class _UserShellState extends State<UserShell> with WidgetsBindingObserver {
                 onChanged: (v) => update(() => corridor = v!),
               ),
               const SizedBox(height: 12),
-              const Text(
-                'Đổi phạm vi sẽ cập nhật biển và giữ nguyên tuyến đã chọn. Biển gần tuyến có thể thuộc chiều đường khác.',
+              Text(
+                hasRoute
+                    ? 'Chỉ hiện biển trong hành lang tuyến. Biển có thể thuộc chiều đường khác.'
+                    : 'Khi chọn tuyến, app dùng hành lang hai bên tuyến để lọc biển.',
               ),
               const SizedBox(height: 12),
               FilledButton(

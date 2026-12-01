@@ -49,7 +49,12 @@ class AppController extends ChangeNotifier {
   List<Sign> get nearbySigns => _mapState.nearbySigns;
   set nearbySigns(List<Sign> value) => _mapState.nearbySigns = value;
   List<Sign> get mapSigns {
-    final scoped = {for (final sign in route?.signs ?? <Sign>[]) sign.id: sign};
+    final currentRoute = route;
+    if (currentRoute != null) {
+      return {for (final sign in currentRoute.signs) sign.id: sign}.values
+          .toList();
+    }
+    final scoped = <String, Sign>{};
     for (final sign in nearbySigns) {
       if (center.distanceTo(sign.point) <= radius) {
         scoped.putIfAbsent(sign.id, () => sign);

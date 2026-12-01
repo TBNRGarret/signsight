@@ -314,10 +314,10 @@
       </div>
 
       <div class="card">
-        <div class="card-title"><span>Biển gần điểm đã chọn</span><span id="nearby-count" class="count"></span></div>
+        <div class="card-title"><span>Điểm đã chọn</span><span id="nearby-count" class="count"></span></div>
         <p id="origin-label" class="hint">Chạm bản đồ hoặc dùng vị trí hiện tại để chọn điểm.</p>
         <button id="locate-button" class="btn btn-secondary" type="button" onclick="useCurrentLocation()" style="margin: 0 0 10px;">Vị trí của tôi</button>
-        <div class="form-group">
+        <div id="nearby-scope" class="form-group">
           <label for="nearby-radius">Bán kính</label>
           <select id="nearby-radius"><option value="100">100 m</option><option value="300" selected>300 m</option><option value="1000">1.000 m</option></select>
         </div>
@@ -343,6 +343,7 @@
         <label for="route-buffer">Hành lang hai bên tuyến</label>
         <select id="route-buffer"><option value="20">20 m</option><option value="50" selected>50 m</option><option value="100">100 m</option></select>
         <button id="route-go" class="btn btn-primary" disabled>Tìm tuyến đường</button>
+        <button id="route-clear" class="btn btn-secondary" type="button" hidden>Xóa tuyến</button>
         <div id="nav-summary" role="status" style="margin-top:10px;font-size:12px;color:var(--link)"></div>
         <div id="route-signs"></div>
       </div>
@@ -370,7 +371,7 @@
   <script src="map.js?v=20261121-staff-inspection"></script>
   <script src="shared/auth.js?v=20261020-remember"></script>
   <script src="shared/catalog.js?v=20261030"></script>
-  <script src="routing.js?v=20261121-viewport"></script>
+  <script src="routing.js?v=20261128-corridor"></script>
   <script src="reports.js?v=20261121-staff-inspection"></script>
   <script src="shared/sign_link.js?v=20261021"></script>
   <script>
@@ -379,8 +380,9 @@
     let markers = [];
     let markerCache = new Map();
     let staffSelectedSign = null;
+    let linkedSignMarker = null;
     let selectedCoords = [10.7769, 106.7009];
-    let nearbyMapSigns = [], routeMapSigns = [];
+    let nearbyMapSigns = [], routeMapSigns = null;
 
     function setOrigin(latitude, longitude) {
       selectedCoords = [latitude, longitude];
@@ -415,7 +417,11 @@
 
     const api = window.signSightAuth;
     const navigationController = window.signSightRouting.mount({api,map,document,getOrigin:()=>selectedCoords,
-      onRouteChange:data=>{routeMapSigns=data?.signs.map(row=>row.sign)||[];renderScopedSigns();}});
+      onRouteChange:data=>{
+        routeMapSigns=data?.signs.map(row=>row.sign)??null;
+        if(data)linkedSignMarker?.remove();
+        renderScopedSigns();
+      }});
     const signReports = window.signSightReports.mount({api,map,document,getPinned:()=>selectedCoords});
     window.signSightSignLink.mount({
       api,environment:window,selectSign:id=>signReports.select(id),
@@ -428,10 +434,18 @@
             if(staffSelectedSign===sign){staffSelectedSign=null;renderScopedSigns();}
           }};
         }
+        if(routeMapSigns!==null)return null;
         setOrigin(sign.latitude,sign.longitude);
-        return map.addMarker([sign.latitude,sign.longitude],{radius:13,color:'#2563eb',highlight:true,label:'Biển từ đóng góp'});
+        const marker=map.addMarker([sign.latitude,sign.longitude],{radius:13,color:'#2563eb',highlight:true,label:'Biển từ đóng góp'});
+        const link={remove(){
+          if(linkedSignMarker!==link)return;
+          linkedSignMarker=null;
+          map.removeLayer(marker);
+        }};
+        linkedSignMarker=link;
+        return link;
       },
-      removeMarker:marker=>map.removeLayer(marker),
+      removeMarker:marker=>marker.remove(),
       onMessage:text=>{const status=document.getElementById('sign-link-status');status.textContent=text;status.hidden=!text;}
     });
     let authGeneration = 0;
@@ -460,7 +474,8 @@
       markers.forEach(marker => map.removeLayer(marker)); markers = [];
       markerCache.clear();
       staffSelectedSign = null;
-      nearbyMapSigns = []; routeMapSigns = [];
+      nearbyMapSigns = []; routeMapSigns = null;
+      updateSignScopeControls(false);
       document.getElementById('sign-list').replaceChildren();
       for (const id of ['stat-total', 'stat-active', 'stat-dup']) document.getElementById(id).textContent = '0';
       document.getElementById('signs-count-badge').textContent = '0 biển';
@@ -528,12 +543,20 @@
     }
 
     let signsGeneration = 0;
+    function updateSignScopeControls(routeActive) {
+      for(const id of ['nearby-scope','nearby-count','sign-list']){
+        document.getElementById(id).hidden=routeActive;
+      }
+    }
     function renderScopedSigns() {
       if(!api.user)return;
       const classId=document.getElementById('filter-class').value,status=document.getElementById('filter-status').value;
-      const candidates=staffInspection()?nearbyMapSigns:window.signSightRouting.visibleSigns({
-        nearby:nearbyMapSigns,route:[],center:selectedCoords,radius:Number(document.getElementById('nearby-radius').value)});
-      const signs=window.signSightRouting.markersInView({viewport:candidates,route:routeMapSigns,classId,status});
+      const inspecting=staffInspection();
+      const routeActive=!inspecting&&routeMapSigns!==null;
+      updateSignScopeControls(routeActive);
+      const candidates=inspecting?nearbyMapSigns:window.signSightRouting.visibleSigns({
+        nearby:nearbyMapSigns,route:routeMapSigns,center:selectedCoords,radius:Number(document.getElementById('nearby-radius').value)});
+      const signs=window.signSightRouting.markersInView({viewport:candidates,classId,status});
       // A record explicitly opened for staff inspection remains visible even
       // when the current class or status filter would exclude it.
       if(staffInspection()&&staffSelectedSign){
@@ -555,7 +578,7 @@
       document.getElementById('stat-total').textContent=signs.length;
       document.getElementById('stat-active').textContent=signs.filter(s=>s.status==='active').length;
       document.getElementById('stat-dup').textContent=signs.filter(needsConfirmation).length;
-      document.getElementById('signs-count-badge').textContent=`${signs.length} biển ${staffInspection()?'trong khung nhìn':'trong phạm vi / gần tuyến'}`;
+      document.getElementById('signs-count-badge').textContent=`${signs.length} biển ${inspecting?'trong khung nhìn':routeActive?'gần tuyến':'trong bán kính'}`;
     }
     async function loadSigns() {
       if (!api.user) {
