@@ -1,2 +1,0 @@
-# Compatibility path for offline training dependencies.
--r ../training/requirements.txt

@@ -6,7 +6,7 @@ Canonical source is this checkout. Parent workspace owns runtime/private data.
 | --- | --- | --- |
 | Seven notebook variants | Keep EDA + YOLO11s train; retire five historical artifacts | training/notebooks; synthetic cell execution, cache/download tests |
 | CNN model/train/heuristic | Retire new predictions, HTTP 410 after auth | YOLO detect; historical CNN run schemas stay readable |
-| GTSRB converters/evaluator | Retain as legacy baseline tooling | Existing converter/cache tests; never called by API |
+| GTSRB converters and training CLI | Retired from the current tree | Earlier versions remain in Git history. Field evaluations use the local detection pipeline. |
 | SupSign preparation and generic reader | Keep, organize under training | Versioned cache checks and checksum tests |
 | ai_engine/config and catalog | Keep stable identities | Legacy IDs and persisted data never renumbered |
 | Mobile app/controller | Extract feature parts and state owners | Same library/public API, widget/state/E2E tests |

@@ -114,7 +114,7 @@ Lệnh resume native không đi qua wrapper ghi `pipeline_report.json`; thông t
 
 Giữ `weights/best.pt`, `weights/last.pt`, `results.csv`, `args.yaml`, các plots và `pipeline_report.json` cùng `data.yaml`/`manifest.json`. Report ghi checksum checkpoint/manifest và metrics đánh giá. Chưa dùng test để tune.
 
-Checkpoint mới là thí nghiệm với taxonomy đã chọn. Backend hiện yêu cầu đúng 10 tên lớp và đúng thứ tự SignSight; model nhiều lớp cần cập nhật mapping/detector và kiểm thử tích hợp trước khi thay model đang phục vụ. Pipeline không tự kích hoạt model trong API.
+Đối chiếu thứ tự lớp của checkpoint với taxonomy trong dataset. Khi đưa checkpoint vào API, dùng [mapping đã rà soát và gắn với checksum checkpoint](../runtime/model_activation.md), rồi kiểm thử trên runtime riêng.
 
 ## Kiểm thử
 

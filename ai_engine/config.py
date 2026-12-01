@@ -5,12 +5,6 @@ PROJECT_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DATA_DIR = os.path.join(PROJECT_ROOT, "data")
 TAXONOMY_PATH = os.path.join(DATA_DIR, "taxonomy.json")
 
-# Model & Training parameters
-NUM_CLASSES = 10
-IMAGE_SIZE = (64, 64)  # High resolution enough for sign symbols, lightweight for edge/web
-BATCH_SIZE = 64
-LEARNING_RATE = 1e-3
-NUM_EPOCHS = 15
 CONFIDENCE_THRESHOLD = 0.70  # Below this, sign is flagged as 'is_uncertain'
 
 # Expiration policies per sign type (in days)

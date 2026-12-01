@@ -95,10 +95,10 @@ Backup cần giữ cả database và kho ảnh cùng thời điểm. Backup SQLi
 | `SIGNSIGHT_YOLO_DEVICE` | Ultralytics tự chọn; có thể đặt `0` hoặc `cpu` |
 | `SIGNSIGHT_YOLO_CONFIDENCE` | 0,65; giá trị hữu hạn trong khoảng `(0, 1]` |
 
-Restart server sau thay đổi biến môi trường. YOLO nhận biết checkpoint đổi qua mtime/size và reload khi inference/status tiếp theo. Chỉ dùng checkpoint local đáng tin cậy. Checkpoint COCO hoặc sai thứ tự 10 tên lớp bị từ chối. Thiếu weights hoặc thư viện trả 503, không giả lập kết quả bằng CNN.
+Restart server sau thay đổi biến môi trường. YOLO nạp lại checkpoint khi kích thước, thời điểm sửa hoặc nội dung mapping thay đổi. Chỉ dùng checkpoint local đáng tin cậy. Thứ tự lớp phải khớp mapping đã rà soát hoặc taxonomy mặc định của bản 10 lớp. Thiếu weights hoặc thư viện khiến API detect trả HTTP 503.
 
 ## Dataset YOLO
 
-The GTSRB converters and baseline evaluator are retained under `training/legacy_baseline/`, with compatibility CLI imports under `ai_engine/`. They support old experiments and do not train a Vietnam production detector.
+Use the [CAR35 notebooks](../training/car35_colab.md) to reproduce training, the [field evaluation guide](../training/field_dataset_protocol.md) to measure road-scene performance, and the [model activation guide](model_activation.md) to review a candidate before deployment.
 
-For new work use the [two SupSign notebooks](../training/supsign_yolo11s_colab.md), then [reviewed model activation](model_activation.md). The retired CNN classify routes return HTTP 410 after authentication; historical CNN runs remain readable. New predictions use YOLO only. No missing checkpoint is replaced with heuristic predictions.
+YOLO serves new predictions. Authenticated calls to the retired CNN classify routes return HTTP 410. Historical inference runs remain readable.
