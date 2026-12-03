@@ -1,6 +1,8 @@
 import 'dart:async';
 import 'dart:convert';
+import 'dart:math' show Point;
 
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:maplibre_gl/maplibre_gl.dart';
 
@@ -595,6 +597,17 @@ class _SignMapState extends State<SignMap> {
             zoom: 15,
           ),
           trackCameraPosition: true,
+          // The user map floats a search bar/chips on top and a sheet that
+          // overlaps the map's bottom 24 dp; keep native controls clear of both.
+          // Web ignores these margins and shows a Flutter attribution instead.
+          // On web MapLibre's DOM compass would draw over Flutter sheets.
+          compassEnabled: !kIsWeb,
+          compassViewMargins: widget.scene.pinOnly
+              ? null
+              : Point(16, MediaQuery.paddingOf(context).top + 132),
+          attributionButtonMargins: widget.scene.pinOnly
+              ? null
+              : const Point(8, 32),
           onMapCreated: (controller) {
             _controller = controller;
             controller.onCircleTapped.add((circle) {
@@ -652,6 +665,12 @@ class _SignMapState extends State<SignMap> {
           },
         ),
       ),
+      if (kIsWeb)
+        Positioned(
+          right: 8,
+          bottom: widget.scene.pinOnly ? 8 : 32,
+          child: const MapAttribution(),
+        ),
       if (_error != null)
         Center(
           child: ConstrainedBox(
@@ -689,4 +708,30 @@ class _SignMapState extends State<SignMap> {
         ),
     ],
   );
+}
+
+/// Basemap credit drawn by Flutter on web, where MapLibre's DOM attribution
+/// would otherwise show through Flutter sheets and dialogs. Text matches the
+/// bundled style sources (OpenStreetMap data, OpenMapTiles schema, Liberty).
+class MapAttribution extends StatelessWidget {
+  const MapAttribution({super.key});
+  static const text = '© OpenStreetMap contributors · OpenMapTiles · Liberty';
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        color: scheme.surface.withValues(alpha: .85),
+        borderRadius: BorderRadius.circular(8),
+      ),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+        child: Text(
+          text,
+          style: Theme.of(context).textTheme.labelSmall
+              ?.copyWith(color: scheme.onSurface),
+        ),
+      ),
+    );
+  }
 }

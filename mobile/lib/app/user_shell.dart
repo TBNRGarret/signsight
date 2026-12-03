@@ -32,6 +32,7 @@ class _UserShellState extends State<UserShell> with WidgetsBindingObserver {
   bool _offRoute = false, _headingUp = true;
   final _drivingIcons = <String, Future<Uint8List>>{};
   String? _loadedUser;
+  double _mapBottomInset = 0;
   AppController get c => widget.controller;
   @override
   void initState() {
@@ -143,6 +144,10 @@ class _UserShellState extends State<UserShell> with WidgetsBindingObserver {
   }
 
   void _toggleHeading() => setState(() => _headingUp = !_headingUp);
+
+  void _setMapBottomInset(double value) {
+    if (mounted) setState(() => _mapBottomInset = value);
+  }
 
   void _changed() {
     if (_driving.driving &&
@@ -339,7 +344,7 @@ class _UserShellState extends State<UserShell> with WidgetsBindingObserver {
     if (result != null && mounted) c.confirmLocation(result);
   }
 
-  Future<void> _signList() async {
+  Future<void> _signList({String filter = 'all'}) async {
     await showModalBottomSheet<void>(
       context: context,
       useSafeArea: true,
@@ -347,6 +352,7 @@ class _UserShellState extends State<UserShell> with WidgetsBindingObserver {
       showDragHandle: true,
       builder: (context) => SignList(
         controller: c,
+        initialFilter: filter,
         onSelect: (sign) {
           Navigator.pop(context);
           c.selectSign(sign);
@@ -468,38 +474,44 @@ class _UserShellState extends State<UserShell> with WidgetsBindingObserver {
       child: ConstrainedBox(
         constraints: const BoxConstraints(maxWidth: 600),
         child: Scaffold(
-          appBar: AppBar(
-            title: Text(
-              _driving.driving
-                  ? 'Hành trình'
-                  : ['SignSight', 'Đóng góp', 'Của tôi'][_tab],
-            ),
-            actions: [
-              if (_tab == 0 && c.signedIn)
-                IconButton(
-                  tooltip: 'Phạm vi tìm biển',
-                  onPressed: _mapOptions,
-                  icon: const Icon(Icons.tune),
+          // The map is full-bleed; its search bar carries account and scope.
+          appBar: _tab == 0
+              ? null
+              : AppBar(
+                  title: Text(
+                    _driving.driving
+                        ? 'Hành trình'
+                        : ['SignSight', 'Đóng góp', 'Của tôi'][_tab],
+                  ),
+                  actions: [
+                    if (_tab == 0 && c.signedIn)
+                      IconButton(
+                        tooltip: 'Phạm vi tìm biển',
+                        onPressed: _mapOptions,
+                        icon: const Icon(Icons.tune),
+                      ),
+                    IconButton(
+                      tooltip: 'Tài khoản',
+                      onPressed: _account,
+                      icon: const Icon(Icons.person_outline),
+                    ),
+                    const SizedBox(width: 8),
+                  ],
                 ),
-              IconButton(
-                tooltip: 'Tài khoản',
-                onPressed: _account,
-                icon: const Icon(Icons.person_outline),
-              ),
-              const SizedBox(width: 8),
-            ],
-          ),
           body: Column(
             children: [
               if (_notice != null)
-                MaterialBanner(
-                  content: Text(_notice!),
-                  actions: [
-                    TextButton(
-                      onPressed: () => setState(() => _notice = null),
-                      child: const Text('Đóng'),
-                    ),
-                  ],
+                SafeArea(
+                  bottom: false,
+                  child: MaterialBanner(
+                    content: Text(_notice!),
+                    actions: [
+                      TextButton(
+                        onPressed: () => setState(() => _notice = null),
+                        child: const Text('Đóng'),
+                      ),
+                    ],
+                  ),
                 ),
               Expanded(
                 child: IndexedStack(

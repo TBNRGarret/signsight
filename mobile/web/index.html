@@ -32,6 +32,10 @@
   <title>SignSight</title>
   <link rel="manifest" href="manifest.json">
   <link rel="stylesheet" href="/web/vendor/maplibre/maplibre-gl.css">
+  <style>
+    /* MapLibre DOM controls draw above Flutter overlays on web; the app renders the attribution itself (map_canvas.dart). */
+    .maplibregl-ctrl-attrib { display: none; }
+  </style>
   <script src="/web/vendor/maplibre/maplibre-gl.js"></script>
 </head>
 <body>

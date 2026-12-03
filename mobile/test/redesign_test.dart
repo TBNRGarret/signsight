@@ -62,6 +62,50 @@ void main() {
     expect(find.text('Danh sách biển'), findsNothing);
     expect(tester.takeException(), isNull);
   });
+  testWidgets(
+    'map is full-bleed with account and scope inside the search bar',
+    (tester) async {
+      final c = controller();
+      await showApp(tester, c);
+      expect(find.byType(AppBar), findsNothing);
+      final search = find.byKey(const ValueKey('map-search'));
+      for (final tooltip in ['Tài khoản', 'Phạm vi tìm biển']) {
+        expect(
+          find.descendant(of: search, matching: find.byTooltip(tooltip)),
+          findsOneWidget,
+        );
+      }
+      expect(find.widgetWithText(ElevatedButton, 'Danh sách biển'), findsOneWidget);
+      expect(find.byKey(const ValueKey('map-sheet-handle')), findsOneWidget);
+      await tester.tap(find.text('Đóng góp').last);
+      await tester.pumpAndSettle();
+      expect(find.byType(AppBar), findsOneWidget);
+    },
+  );
+  testWidgets('selected sign sheet leads with artwork, name and review state', (
+    tester,
+  ) async {
+    final c = controller();
+    await showApp(tester, c);
+    c.selectSign(
+      const Sign(
+        's1',
+        'P.127 (50)',
+        'Tốc độ tối đa cho phép (50 km/h)',
+        GeoPoint(10.7769, 106.7009),
+        verification: 'needs_confirmation',
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.byKey(const ValueKey('selected-sign-artwork')), findsOneWidget);
+    expect(find.text('Cần xác nhận lại'), findsOneWidget);
+    expect(find.byIcon(Icons.update), findsOneWidget);
+    expect(
+      find.widgetWithText(FilledButton, 'Báo cáo / xác nhận'),
+      findsOneWidget,
+    );
+    expect(tester.takeException(), isNull);
+  });
   testWidgets('first contribution explains the evidence path before capture', (
     tester,
   ) async {

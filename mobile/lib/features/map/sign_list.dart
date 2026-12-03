@@ -1,15 +1,21 @@
 part of '../../app.dart';
 
 class SignList extends StatefulWidget {
-  const SignList({super.key, required this.controller, required this.onSelect});
+  const SignList({
+    super.key,
+    required this.controller,
+    required this.onSelect,
+    this.initialFilter = 'all',
+  });
   final AppController controller;
+  final String initialFilter;
   final ValueChanged<Sign> onSelect;
   @override
   State<SignList> createState() => _SignListState();
 }
 
 class _SignListState extends State<SignList> {
-  String _filter = 'all';
+  late String _filter = widget.initialFilter;
   @override
   Widget build(BuildContext context) => ListenableBuilder(
     listenable: widget.controller,
