@@ -8,9 +8,10 @@ With a disposable runtime, the V4 checkpoint detected the 50 km/h sign in the re
 built for LAN and USB testing. Physical camera/GPS, denied permissions, draft recovery after restart
 and an independent field-photo evaluation remain open.
 
-On desktop Chrome, the automated report flow intermittently timed out when clicking **Báo cáo / xác nhận**
-after opening an approved contribution on the map. The trace showed the **Bản đồ** tab intercepting
-the click. The same case passed on a separate desktop attempt and on the phone viewport.
+Opening an approved contribution on the map now gives the sign detail its own scroll viewport.
+Previously, Chrome could reuse the summary panel's hit-test bounds and send a click on
+**Báo cáo / xác nhận** to the **Bản đồ** tab. The browser regression checks that the report button
+can receive a click while the reviewed photo is loading, then opens and submits the report after the photo appears.
 
 ## Close-up detection and map layout — 3 December 2026
 Detection adds a 416 px pass that contributes only large boxes, plus a rule-based check that reads the

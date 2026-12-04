@@ -219,14 +219,28 @@ test('upload, verify label and pin, approval and exact map record',async({page,b
  await page.getByRole('button',{name:'Tải lại đóng góp',exact:true}).click();
  await expect(page.getByRole('button',{name:'P.102 Cấm đi ngược chiều Đã duyệt',exact:true})).toBeVisible();
  await page.getByRole('button',{name:'P.102 Cấm đi ngược chiều Đã duyệt',exact:true}).click();
+ // Let the detail sheet lay out before the reviewed photo changes its height.
+ let releasePhoto;
+ const photoGate = new Promise(resolve => { releasePhoto = resolve; });
+ const holdPhoto = async route => { await photoGate; await route.continue(); };
+ await page.route('**/api/v1/images/*/content',holdPhoto);
  await page.getByRole('button',{name:'Xem trên bản đồ',exact:true}).click();
+ const reportAction = page.getByRole('button',{name:'Báo cáo / xác nhận',exact:true});
+ try {
+  await expect(page.getByText('Đang tải ảnh đã duyệt…',{exact:true})).toBeVisible();
+  await reportAction.click({trial:true,timeout:5000});
+ } finally {
+  releasePhoto();
+ }
+ await expect(page.getByRole('img',{name:'Ảnh đóng góp đã duyệt của biển'})).toBeVisible();
+ await page.unroute('**/api/v1/images/*/content',holdPhoto);
  await expect(page.getByText('P.102',{exact:true})).toBeVisible();
  await expect(page.getByText('Cấm đi ngược chiều',{exact:true})).toBeVisible();
  history=await (await page.request.get('/api/v1/me/observations')).json();
  expect(history.items[0].sign_record_id).toBeTruthy();
  const signId=history.items[0].sign_record_id;
  const before=(await (await page.request.get('/api/v1/signs/'+signId)).json()).sign;
- await page.getByRole('button',{name:'Báo cáo / xác nhận',exact:true}).click();
+ await reportAction.click();
  const reportSubmit=page.getByRole('button',{name:'Gửi báo cáo',exact:true});
  await expect(reportSubmit).toBeDisabled();
  await enterText(page,'Mô tả quan sát','Biển vẫn còn tại vị trí này');

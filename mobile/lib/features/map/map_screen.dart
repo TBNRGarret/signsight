@@ -453,6 +453,8 @@ extension _MapScreen on _UserShellState {
               maxHeight: MediaQuery.sizeOf(context).height * .45,
             ),
             child: SingleChildScrollView(
+              // A sign detail has its own viewport and accessible hit targets.
+              key: ValueKey(selected?.id),
               padding: const EdgeInsets.fromLTRB(20, 4, 12, 16),
               child: !c.signedIn
                   ? _signedOutSummary(context)
