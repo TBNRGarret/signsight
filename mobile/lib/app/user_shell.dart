@@ -30,7 +30,7 @@ class _UserShellState extends State<UserShell> with WidgetsBindingObserver {
   RouteProgress? _journeyProgress;
   List<GeoPoint>? _journeyGeometry;
   bool _offRoute = false, _headingUp = true;
-  final _drivingIcons = <String, Future<Uint8List>>{};
+  final _signIcons = <String, Future<Uint8List>>{};
   String? _loadedUser;
   double _mapBottomInset = 0;
   AppController get c => widget.controller;

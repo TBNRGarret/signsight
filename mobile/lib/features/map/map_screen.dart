@@ -517,7 +517,7 @@ extension _MapScreen on _UserShellState {
   }
 
   Widget _signArtwork(Sign sign, {double size = 56, Key? key}) {
-    final image = _drivingIcons.putIfAbsent(
+    final image = _signIcons.putIfAbsent(
       '${sign.code}:${sign.name}',
       () => renderSignIcon(sign.code, name: sign.name),
     );

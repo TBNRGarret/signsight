@@ -75,7 +75,10 @@ void main() {
           findsOneWidget,
         );
       }
-      expect(find.widgetWithText(ElevatedButton, 'Danh sách biển'), findsOneWidget);
+      expect(
+        find.widgetWithText(ElevatedButton, 'Danh sách biển'),
+        findsOneWidget,
+      );
       expect(find.byKey(const ValueKey('map-sheet-handle')), findsOneWidget);
       await tester.tap(find.text('Đóng góp').last);
       await tester.pumpAndSettle();
