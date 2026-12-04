@@ -73,9 +73,10 @@ def test_large_sign_missed_at_training_scale_is_recovered_by_downscaled_pass(tmp
     assert boxes == [(60., 20., 240., 200.), (5., 5., 20., 20.)]  # ordered by score
 
 
-def test_speed_digits_override_the_model_class_for_a_readable_sign(tmp_path, monkeypatch):
+def test_speed_digits_correct_the_label_for_a_readable_sign(tmp_path, monkeypatch):
     detector, _ = fake_detector(tmp_path, monkeypatch, {None: ([list(SIGN_BOX)], [.6], [0.])})
     result = detector.predict(speed_sign(60))
     (prediction,) = result.predictions
-    assert prediction.model_class_id == 1 and prediction.predicted_class == 1
+    # The checkpoint's own output (index 0 = P.127 (50)) stays as provenance; only the catalog label changes.
+    assert prediction.model_class_id == 0 and prediction.predicted_class == 1
     assert prediction.confidence == .6

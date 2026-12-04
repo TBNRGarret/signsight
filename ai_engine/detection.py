@@ -63,6 +63,7 @@ class YoloDetector:
         self.catalog = catalog or DEFAULT_CATALOG
         self.mapping_path = Path(mapping_path) if mapping_path is not None else None
         self._mapping = None
+        self._speed_ids = {}
         self._lock = Lock()
         self._model = None
         self._signature = None
@@ -116,6 +117,7 @@ class YoloDetector:
             raise DetectorUnavailable("YOLO checkpoint could not be loaded") from None
         self._model, self._version, self._signature = model, version, signature
         self._mapping = mapping
+        self._speed_ids = _speed_ids(mapping.names if mapping else expected)
         self._reason = None
 
     def status(self):
@@ -145,16 +147,6 @@ class YoloDetector:
                             result.boxes.cls.cpu().tolist()))
         return rows
 
-    def _speed_ids(self):
-        """Map 40..80 km/h to this checkpoint's raw class ids (CAR35 or legacy QCVN names)."""
-        names = self._mapping.names if self._mapping else [CLASS_MAPPING[i]["qcvn_code"] for i in range(10)]
-        ids = {}
-        for raw_id, name in enumerate(names):
-            for speed in SPEEDS:
-                if name in (f"Speed_limit_{speed}", f"P.127 ({speed})"):
-                    ids[speed] = raw_id
-        return ids
-
     def _merged_boxes(self, image):
         """Primary pass at the training scale, plus a downscaled pass that only adds large signs.
 
@@ -163,8 +155,7 @@ class YoloDetector:
         are added when they do not overlap a primary box. Small boxes from it are ignored because the
         primary pass is better for distant signs.
         """
-        primary = self._raw_boxes(image)
-        rows = list(primary)
+        rows = self._raw_boxes(image)
         min_side = LARGE_SIGN_FRACTION * min(image.width, image.height)
         for row in self._raw_boxes(image, SECONDARY_IMGSZ):
             x1, y1, x2, y2 = row[0]
@@ -176,7 +167,6 @@ class YoloDetector:
         with self._lock:
             self._load()
             rows = self._merged_boxes(image)
-            speed_ids = self._speed_ids()
             maximum = len(self._mapping.targets) if self._mapping else len(CLASS_MAPPING)
             predictions = []
             for coords, score, class_id in rows:
@@ -190,12 +180,12 @@ class YoloDetector:
                 if box[2] <= box[0] or box[3] <= box[1]:
                     raise DetectorUnavailable("Detector returned an empty bounding box")
                 raw_id = int(class_id)
-                if raw_id in speed_ids.values():
-                    # Close-up speed digits are a known weak point; a clear reading replaces the class.
-                    speed = read_speed(image, box)
-                    if speed in speed_ids:
-                        raw_id = speed_ids[speed]
-                catalog_id = self._mapping.catalog_id(raw_id) if self._mapping else raw_id
+                label_id = raw_id
+                if raw_id in self._speed_ids.values():
+                    # Close-up speed digits are a known weak point; a clear reading replaces the label.
+                    # model_class_id keeps what the checkpoint emitted, as provenance.
+                    label_id = self._speed_ids.get(read_speed(image, box), raw_id)
+                catalog_id = self._mapping.catalog_id(label_id) if self._mapping else label_id
                 predictions.append(Prediction(catalog_id, float(score), box, raw_id))
             return DetectionResult(self._version, predictions,
                                    self._mapping.sha256 if self._mapping else None,self.catalog.sha256)
@@ -209,3 +199,13 @@ def _iou(a, b) -> float:
     inter = width * height
     union = (a[2] - a[0]) * (a[3] - a[1]) + (b[2] - b[0]) * (b[3] - b[1]) - inter
     return inter / union if union > 0 else 0.0
+
+
+def _speed_ids(names) -> dict[int, int]:
+    """Map 40..80 km/h to a checkpoint's raw class ids (CAR35 or legacy QCVN names)."""
+    ids = {}
+    for raw_id, name in enumerate(names):
+        for speed in SPEEDS:
+            if name in (f"Speed_limit_{speed}", f"P.127 ({speed})"):
+                ids[speed] = raw_id
+    return ids
