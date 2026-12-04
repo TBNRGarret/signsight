@@ -14,7 +14,7 @@ Khi kéo map hoặc đổi bán kính lúc nearby đang tải, app bỏ kết qu
 | Đóng góp | Chụp/chọn ảnh → tự upload và detect → chọn biển trong ảnh → xác nhận nhãn → đặt/xác nhận ghim → gửi chờ duyệt. |
 | Của tôi | Đóng góp có lọc trạng thái; xem ảnh/nhận xét và mở đúng biển được duyệt. Nút **Báo cáo & xác nhận lại** mở lịch sử báo cáo và danh sách biển cần kiểm tra. |
 
-Một thanh tìm kiếm và một bảng tóm tắt trên bản đồ; không đưa các bảng công việc của staff vào app. Tài khoản và giao diện thiết bị/sáng/tối nằm trong menu góc trên. Lựa chọn theme hiện chỉ áp dụng trong lần mở app.
+Tab Bản đồ hiển thị toàn màn hình, bố cục quen thuộc như Google Maps: thanh tìm kiếm dạng viên thuốc ở trên cùng chứa nút **Phạm vi tìm biển** và avatar **Tài khoản**; bên dưới là các nút lọc nhanh **Danh sách biển**, **Tốc độ**, **Cần xác nhận** (mở danh sách với bộ lọc tương ứng). Bảng dưới cùng hiện tóm tắt biển quanh đây, chi tiết biển được chọn (icon, tên, mã, trạng thái duyệt, nút báo cáo, ảnh đã duyệt) hoặc thông tin tuyến. Nút vị trí tròn nằm phía trên bảng. Không đưa các bảng công việc của staff vào app. Giao diện thiết bị/sáng/tối nằm trong menu tài khoản; lựa chọn theme hiện chỉ áp dụng trong lần mở app.
 
 Tuyến bắt đầu từ **điểm đang xem trên bản đồ**. Dùng nút GPS trước khi tìm tuyến nếu muốn xuất phát từ vị trí hiện tại. Tuyến có viền tương phản, mốc **A** xuất phát / **B** điểm đến, tên điểm đến, quãng đường/thời gian và nút **Xem toàn tuyến**. Map tự đưa toàn tuyến vào khung khi chọn điểm đến; nút xem toàn tuyến giúp quay lại sau khi kéo/zoom.
 

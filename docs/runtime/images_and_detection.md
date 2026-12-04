@@ -95,6 +95,12 @@ Backup cần giữ cả database và kho ảnh cùng thời điểm. Backup SQLi
 | `SIGNSIGHT_YOLO_DEVICE` | Ultralytics tự chọn; có thể đặt `0` hoặc `cpu` |
 | `SIGNSIGHT_YOLO_CONFIDENCE` | 0,65; giá trị hữu hạn trong khoảng `(0, 1]` |
 
+### Ảnh chụp gần và biển tốc độ
+
+CAR35 V4 được train chủ yếu bằng ảnh dashcam có biển ở xa. Biển chụp gần, chiếm phần lớn khung hình, thường bị bỏ sót ở 640 px hoặc bị đọc sai số. Detector vì vậy chạy thêm một lượt ở 416 px; lượt này chỉ được thêm box có cạnh ngắn ≥ 15% cạnh ngắn của ảnh và không trùng (IoU < 0,5) box của lượt chính. Với box thuộc lớp tốc độ 40–80 có cạnh ≥ 40 px, `ai_engine/speed_reader.py` tách hai chữ số trong vòng đỏ và nhận dạng số đầu theo hình dạng. Khi đọc rõ, nhãn catalog được thay; `model_class_id` vẫn giữ lớp checkpoint đã trả về. Không đọc được thì giữ nhãn của model. Kết quả vẫn là gợi ý cần user xác nhận và staff duyệt.
+
+Kiểm tra phát triển (không phải đánh giá thực địa): hai ảnh lỗi đã biết, biển 60 và 50, trước đây không có detection ở confidence 0,35, nay ra đúng 60 (0,87) và 50 (0,86). Trên 343 ảnh val MTSD pilot, precision/recall không đổi (0,866/0,885). Trên 298 box biển tốc độ đủ lớn trong ảnh train/val MTSD pilot, bộ đọc trả kết quả cho 126 box, đúng 124 (2 lần đọc biển 50 thành 60); 172 box còn lại giữ nhãn model. Mỗi ảnh tốn thêm một lượt inference.
+
 Restart server sau thay đổi biến môi trường. YOLO nạp lại checkpoint khi kích thước, thời điểm sửa hoặc nội dung mapping thay đổi. Chỉ dùng checkpoint local đáng tin cậy. Thứ tự lớp phải khớp mapping đã rà soát hoặc taxonomy mặc định của bản 10 lớp. Thiếu weights hoặc thư viện khiến API detect trả HTTP 503.
 
 ## Dataset YOLO

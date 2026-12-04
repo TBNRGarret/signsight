@@ -1,4 +1,21 @@
 # Core implementation and acceptance
+## Close-up detection and map layout — 3 December 2026
+Detection adds a 416 px pass that contributes only large boxes, plus a rule-based check that reads the
+digits of large 40–80 speed signs and corrects the catalog label (`model_class_id` keeps the raw output).
+The two known failure photos that returned zero detections at .35 on 25 November now return 60 (.87) and
+50 (.86) with the actual V4 checkpoint. MTSD pilot val (343 images) precision/recall are unchanged at
+.866/.885. These are development images, not an independent field estimate. See
+[images and detection](images_and_detection.md#ảnh-chụp-gần-và-biển-tốc-độ).
+
+The Flutter map tab is now full-bleed: pill search with scope/account, filter shortcuts, a full-width
+bottom sheet and a floating location button. On the web preview the basemap attribution is drawn by
+Flutter because MapLibre's DOM controls drew above Flutter sheets.
+
+Verification: Python **516 passed, 4 skipped**; JavaScript **126 passed**; Flutter **116 passed**, clean
+analysis/formatting; web browser **34 passed**; Flutter preview **12 passed** on desktop/phone fixtures;
+public-source policy zero findings. Release web build rebuilt. Native visual acceptance of the new layout,
+physical camera/GPS and field accuracy remain pending.
+
 
 ## Driving presentation — 27 November 2026
 
