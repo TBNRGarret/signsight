@@ -14,7 +14,17 @@ Laptop chạy FastAPI, SQLite, kho ảnh và YOLO. Dùng runtime demo riêng v�
 5. Backup DB + ảnh trước demo. Kiểm tra ảnh thử bằng model thực tế trước khi trình diễn;
    ảnh detector bỏ sót không thể gửi như một detection. Model không tự được cải thiện khi đóng gói APK.
 
+Để thử qua USB, giữ backend ở `127.0.0.1:8000` và dùng APK debug ARM64 đã build với
+`--dart-define=SIGNSIGHT_API_URL=http://127.0.0.1:8000`. Bật USB debugging trên điện thoại,
+chấp nhận kết nối với laptop rồi chạy `adb reverse tcp:8000 tcp:8000` trước khi mở app.
+
 ## Ba luồng demo
+
+Sau khi đăng nhập, mở tab **Bản đồ**. Trên bản đồ toàn màn hình, chạm **Tốc độ** dưới thanh tìm kiếm
+để mở danh sách biển tốc độ. Chọn một biển đã duyệt để xem tên, ảnh (nếu có) và nút **Báo cáo / xác nhận**
+trong bảng dưới cùng. Khi trình diễn hành trình, dùng nút vị trí tròn phía trên bảng nếu muốn xuất phát
+từ vị trí hiện tại. Tìm điểm đến bằng thanh tìm kiếm, rồi mở **Phạm vi tìm biển** để đổi độ rộng
+hành lang và kiểm tra hai đầu tuyến vẫn giữ nguyên.
 
 | Luồng | Thao tác và kết quả cần thấy |
 | --- | --- |

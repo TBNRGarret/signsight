@@ -1,4 +1,17 @@
 # Core implementation and acceptance
+
+## Laptop demo — 4 December 2026
+
+The laptop served the Flutter preview and staff login from a copy of the rehearsal database and images.
+With a disposable runtime, the V4 checkpoint detected the 50 km/h sign in the rehearsal photo at
+0.387 confidence (threshold 0.35). This check used a previously seen photo. ARM64 debug APKs were
+built for LAN and USB testing. Physical camera/GPS, denied permissions, draft recovery after restart
+and an independent field-photo evaluation remain open.
+
+On desktop Chrome, the automated report flow intermittently timed out when clicking **Báo cáo / xác nhận**
+after opening an approved contribution on the map. The trace showed the **Bản đồ** tab intercepting
+the click. The same case passed on a separate desktop attempt and on the phone viewport.
+
 ## Close-up detection and map layout — 3 December 2026
 Detection adds a 416 px pass that contributes only large boxes, plus a rule-based check that reads the
 digits of large 40–80 speed signs and corrects the catalog label (`model_class_id` keeps the raw output).
